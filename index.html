@@ -3,73 +3,657 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>The Fresh League (FM2) — Scoreboard & Hub</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>The Fresh League (FM2) — theScore Hub</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: #141821;
-      --surface-2: #1c2230;
-      --text: #f3f5f8;
-      --muted: #9aa3b2;
-      --accent: #00d084;
-      --accent-2: #3b82f6;
-      --border: rgba(255, 255, 255, 0.08);
+      --bg: #000000;
+      --surface: #121418;
+      --surface-elevated: #1a1d24;
+      --surface-hover: #222630;
+      --text: #ffffff;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --score-blue: #0078ff;
+      --score-blue-dim: rgba(0, 120, 255, 0.16);
+      --live-green: #00d084;
+      --border: #232730;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 76px;
+      padding-bottom: 84px;
+      -webkit-font-smoothing: antialiased;
     }
-    header {
+
+    /* Top App Header */
+    .app-header {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: #0b0d12;
+      z-index: 30;
+      background: rgba(0, 0, 0, 0.94);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+    }
+    .header-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 12px 16px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .league-id {
+      display: flex;
+      align-items: center;
       gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .badge {
-      background: var(--accent);
-      color: #06130d;
-      font-weight: 800;
-      font-size: 12px;
-      padding: 4px 8px;
+    .score-mark {
+      background: var(--score-blue);
+      color: #fff;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: -0.3px;
+      padding: 5px 8px;
       border-radius: 6px;
-      letter-spacing: 0.5px;
     }
-    .title { font-weight: 700; font-size: 16px; }
-    .sub { font-size: 11px; color: var(--muted); }
-    .btn {
-      background: var(--surface-2);
+    .league-name {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+    .league-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+    .sync-btn {
+      background: var(--surface-elevated);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 12px;
+      border-radius: 999px;
+      padding: 7px 13px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
-    .btn.primary {
-      background: var(--accent);
-      color: #06130d;
-      border: none;
+    .sync-btn:active {
+      transform: scale(0.96);
+      background: var(--surface-hover);
     }
-    .btn:active { opacity: 0.75; transform: scale(0.98); }
-    main { max-width: 820px; margin: 0 auto; padding: 14px 16px; }
-    .card {
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--live-green);
+      display: inline-block;
+    }
+
+    /* Sub-navigation Strip (Weeks / Filters) */
+    .sub-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 8px 16px 10px;
+      max-width: 760px;
+      margin: 0 auto;
+      scrollbar-width: none;
+    }
+    .sub-strip::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--surface);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .chip.active {
+      background: var(--score-blue);
+      color: #fff;
+      border-color: var(--score-blue);
+    }
+
+    /* Main Container */
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-secondary);
+      margin: 6px 2px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* theScore Stacked Matchup Cards */
+    .game-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      overflow: hidden;
     }
-    .card-title { font-size: 13px; font-weight: 700; color: var(--muted); text-
+    .game-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .status-final { color: var(--text-secondary); }
+    .status-live { color: var(--live-green); }
+    .status-upcoming { color: var(--score-blue); }
+    .team-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .team-line:last-child { border-bottom: none; }
+    .team-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .team-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: 0.3px;
+    }
+    .team-info { display: flex; flex-direction: column; }
+    .team-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .team-line.winner .team-name {
+      color: #ffffff;
+      font-weight: 800;
+    }
+    .team-rec {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .team-score {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .team-line.winner .team-score {
+      color: #ffffff;
+      font-weight: 900;
+    }
+
+    /* Standings Table */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 9px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-muted);
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      text-transform: uppercase;
+    }
+    th.num, td.num { text-align: center; }
+    td {
+      padding: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      font-variant-numeric: tabular-nums;
+    }
+    tr:last-child td { border-bottom: none; }
+    .rank-num {
+      color: var(--text-muted);
+      font-weight: 700;
+      width: 24px;
+      display: inline-block;
+    }
+
+    /* Stat Leader Cards */
+    .leader-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+    .leader-header {
+      padding: 10px 14px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--score-blue);
+    }
+    .leader-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    }
+    .leader-row:last-child { border-bottom: none; }
+    .leader-player { font-size: 14px; font-weight: 700; }
+    .leader-team { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .leader-stat {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .leader-main { font-size: 15px; font-weight: 900; color: #fff; }
+    .leader-sub { font-size: 11px; color: var(--text-secondary); }
+
+    /* News & Feed Items */
+    .news-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+    .news-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: var(--score-blue-dim);
+      color: var(--score-blue);
+      margin-bottom: 6px;
+    }
+    .news-title { font-size: 14px; font-weight: 700; line-height: 1.35; }
+    .news-body { font-size: 12px; color: var(--text-secondary); margin-top: 5px; line-height: 1.4; }
+
+    /* Fixed Bottom Tab Bar (theScore Style) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(12, 14, 18, 0.96);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      padding: 4px 10px;
+    }
+    .nav-item.active {
+      color: var(--score-blue);
+    }
+    .nav-icon {
+      font-size: 16px;
+      line-height: 1;
+    }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 11px;
+      color: #cbd5e1;
+      overflow-x: auto;
+      max-height: 420px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="app-header">
+    <div class="header-top">
+      <div class="league-id">
+        <span class="score-mark">FM2</span>
+        <div>
+          <div class="league-name" id="leagueTitle">The Fresh League</div>
+          <div class="league-meta" id="syncStatus">Loading NeonSportz feed...</div>
+        </div>
+      </div>
+      <button class="sync-btn" id="refreshBtn" type="button">
+        <span class="dot"></span>
+        <span id="refreshLabel">Sync Feed</span>
+      </button>
+    </div>
+    <div class="sub-strip" id="subStrip"></div>
+  </header>
+
+  <main id="content"></main>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item active" data-tab="scores" type="button">
+      <span class="nav-icon">&#127944;</span>
+      <span>Scores</span>
+    </button>
+    <button class="nav-item" data-tab="standings" type="button">
+      <span class="nav-icon">&#127942;</span>
+      <span>Standings</span>
+    </button>
+    <button class="nav-item" data-tab="leaders" type="button">
+      <span class="nav-icon">&#128202;</span>
+      <span>Leaders</span>
+    </button>
+    <button class="nav-item" data-tab="news" type="button">
+      <span class="nav-icon">&#128240;</span>
+      <span>News</span>
+    </button>
+    <button class="nav-item" data-tab="json" type="button">
+      <span class="nav-icon">&#128196;</span>
+      <span>Feed</span>
+    </button>
+  </nav>
+
+  <script>
+    const EMPTY_STATE = {
+      leagueName: "The Fresh League",
+      currentWeek: "Live",
+      syncedAt: null,
+      teams: [],
+      standings: [],
+      games: [],
+      stats: { passing: [], rushing: [], receiving: [], defense: [], kicking: [] },
+      news: [],
+      transactions: []
+    };
+
+    let state = {
+      tab: "scores",
+      weekFilter: "ALL",
+      leaderCat: "ALL",
+      data: EMPTY_STATE
+    };
+
+    function resolveTeam(val, teamsMap, fallback) {
+      if (val == null) return { abbr: fallback || "TBD", name: fallback || "TBD", record: "" };
+      if (typeof val === "number" || typeof val === "string") {
+        const mapped = teamsMap[val];
+        if (mapped) return mapped;
+        return { abbr: String(val).slice(0, 3).toUpperCase(), name: String(val), record: "" };
+      }
+      if (typeof val === "object") {
+        const mapped = val.id != null ? teamsMap[val.id] : null;
+        const abbr = val.abbrName || (mapped && mapped.abbr) || (val.nickName || val.name || fallback || "TBD").slice(0, 3).toUpperCase();
+        const name = val.displayName || val.nickName || val.name || (mapped && mapped.name) || abbr;
+        const record = (mapped && mapped.record) || "";
+        return { abbr: abbr, name: name, record: record };
+      }
+      return { abbr: fallback || "TBD", name: fallback || "TBD", record: "" };
+    }
+
+    function parseStatus(g) {
+      const s = g.status;
+      if (s === 2 || s === 3 || s === "2" || s === "3" || g.played === true) {
+        return { text: "FINAL", cls: "status-final", played: true };
+      }
+      if (s === 1 || s === "1" || g.played === false) {
+        return { text: "UPCOMING", cls: "status-upcoming", played: false };
+      }
+      return { text: s ? String(s).toUpperCase() : "SCHEDULED", cls: "status-live", played: false };
+    }
+
+    async function loadLeagueData() {
+      const label = document.getElementById("refreshLabel");
+      if (label) label.textContent = "Syncing...";
+      try {
+        const res = await fetch("./fm2_data.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        state.data = Object.assign({}, EMPTY_STATE, json, {
+          stats: Object.assign({}, EMPTY_STATE.stats, json.stats || {})
+        });
+        document.getElementById("leagueTitle").textContent = state.data.leagueName || "The Fresh League";
+        const stamp = state.data.syncedAt ? new Date(state.data.syncedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Live";
+        document.getElementById("syncStatus").textContent = "Week " + (state.data.currentWeek || "Live") + " • Synced " + stamp;
+        if (label) label.textContent = "Synced";
+      } catch (err) {
+        document.getElementById("syncStatus").textContent = "Feed error: " + err.message;
+        if (label) label.textContent = "Retry";
+      }
+      setTimeout(function() {
+        if (label) label.textContent = "Sync Feed";
+      }, 1200);
+      render();
+    }
+
+    function buildTeamsMap(d) {
+      const map = {};
+      const list = [].concat(Array.isArray(d.teams) ? d.teams : [], Array.isArray(d.standings) ? d.standings : []);
+      list.forEach(function(item) {
+        if (!item) return;
+        const t = item.team && typeof item.team === "object" ? item.team : item;
+        const id = t.id != null ? t.id : item.teamId;
+        const w = item.totalWins != null ? item.totalWins : item.wins;
+        const l = item.totalLosses != null ? item.totalLosses : item.losses;
+        const tie = item.totalTies != null ? item.totalTies : item.ties;
+        const rec = item.record || (w != null && l != null ? (w + "-" + l + (tie ? "-" + tie : "")) : "");
+        const info = {
+          abbr: t.abbrName || (t.nickName || t.name || "TM").slice(0, 3).toUpperCase(),
+          name: t.displayName || t.nickName || t.name || t.abbrName || ("Team " + id),
+          record: rec
+        };
+        if (id != null) map[id] = Object.assign({}, map[id] || {}, info);
+        if (info.abbr) map[info.abbr] = Object.assign({}, map[info.abbr] || {}, info);
+      });
+      return map;
+    }
+
+    function renderSubStrip(d) {
+      const strip = document.getElementById("subStrip");
+      if (state.tab === "scores") {
+        const games = Array.isArray(d.games) ? d.games : [];
+        const weeks = Array.from(new Set(games.map(function(g) { return g.weekIndex != null ? g.weekIndex : g.week; }).filter(function(w) { return w != null; }))).sort(function(a, b) { return a - b; });
+        if (!weeks.length) {
+          strip.innerHTML = '<button class="chip active" type="button">Current Slate</button>';
+          return;
+        }
+        let html = '<button class="chip ' + (state.weekFilter === "ALL" ? "active" : "") + '" data-week="ALL" type="button">All Weeks</button>';
+        weeks.forEach(function(w) {
+          html += '<button class="chip ' + (String(state.weekFilter) === String(w) ? "active" : "") + '" data-week="' + w + '" type="button">Week ' + w + '</button>';
+        });
+        strip.innerHTML = html;
+      } else if (state.tab === "leaders") {
+        const cats = [
+          { id: "ALL", label: "All Leaders" },
+          { id: "passing", label: "Passing" },
+          { id: "rushing", label: "Rushing" },
+          { id: "receiving", label: "Receiving" }
+        ];
+        strip.innerHTML = cats.map(function(c) {
+          return '<button class="chip ' + (state.leaderCat === c.id ? "active" : "") + '" data-cat="' + c.id + '" type="button">' + c.label + '</button>';
+        }).join("");
+      } else {
+        strip.innerHTML = "";
+      }
+    }
+
+    function render() {
+      const el = document.getElementById("content");
+      const d = state.data;
+      const teamsMap = buildTeamsMap(d);
+      renderSubStrip(d);
+
+      if (state.tab === "scores") {
+        let games = Array.isArray(d.games) ? d.games : [];
+        if (state.weekFilter !== "ALL") {
+          games = games.filter(function(g) {
+            const w = g.weekIndex != null ? g.weekIndex : g.week;
+            return String(w) === String(state.weekFilter);
+          });
+        }
+        if (!games.length) {
+          el.innerHTML = '<div class="news-card"><div class="news-title">No matchups available for this filter</div><div class="news-body">Tap Sync Feed or switch to the Feed tab to inspect fm2_data.json.</div></div>';
+          return;
+        }
+        el.innerHTML = '<div class="section-label"><span>Matchups</span><span>' + games.length + ' Games</span></div>' +
+          games.map(function(g) {
+            const away = resolveTeam(g.awayTeam || g.awayTeamId || g.away, teamsMap, "AWY");
+            const home = resolveTeam(g.homeTeam || g.homeTeamId || g.home, teamsMap, "HME");
+            const st = parseStatus(g);
+            const aScore = g.awayScore != null ? Number(g.awayScore) : null;
+            const hScore = g.homeScore != null ? Number(g.homeScore) : null;
+            const awayWin = st.played && aScore != null && hScore != null && aScore > hScore;
+            const homeWin = st.played && aScore != null && hScore != null && hScore > aScore;
+            const wk = g.weekIndex != null ? g.weekIndex : g.week;
+            return '<div class="game-card">' +
+              '<div class="game-top-bar"><span class="' + st.cls + '">' + st.text + '</span><span>' + (wk != null ? 'WEEK ' + wk : 'FM2') + '</span></div>' +
+              '<div class="team-line ' + (awayWin ? 'winner' : '') + '">' +
+                '<div class="team-left"><div class="team-avatar">' + away.abbr + '</div><div class="team-info"><span class="team-name">' + away.name + '</span>' + (away.record ? '<span class="team-rec">' + away.record + '</span>' : '') + '</div></div>' +
+                '<div class="team-score">' + (aScore != null ? aScore : '-') + '</div>' +
+              '</div>' +
+              '<div class="team-line ' + (homeWin ? 'winner' : '') + '">' +
+                '<div class="team-left"><div class="team-avatar">' + home.abbr + '</div><div class="team-info"><span class="team-name">' + home.name + '</span>' + (home.record ? '<span class="team-rec">' + home.record + '</span>' : '') + '</div></div>' +
+                '<div class="team-score">' + (hScore != null ? hScore : '-') + '</div>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+
+      } else if (state.tab === "standings") {
+        const raw = (Array.isArray(d.standings) && d.standings.length) ? d.standings : (Array.isArray(d.teams) ? d.teams : []);
+        const sorted = raw.slice().sort(function(a, b) {
+          const aw = a.totalWins != null ? a.totalWins : (a.wins || 0);
+          const bw = b.totalWins != null ? b.totalWins : (b.wins || 0);
+          if (bw !== aw) return bw - aw;
+          const al = a.totalLosses != null ? a.totalLosses : (a.losses || 0);
+          const bl = b.totalLosses != null ? b.totalLosses : (b.losses || 0);
+          return al - bl;
+        });
+        el.innerHTML = '<div class="section-label"><span>League Standings</span><span>32 Teams</span></div>' +
+          '<div class="table-card"><table><thead><tr><th>Team</th><th class="num">W</th><th class="num">L</th><th class="num">T</th><th class="num">PCT</th></tr></thead><tbody>' +
+          sorted.map(function(row, idx) {
+            const tm = resolveTeam(row.team || row.teamId || row, teamsMap, "TM");
+            const w = Number(row.totalWins != null ? row.totalWins : (row.wins || 0));
+            const l = Number(row.totalLosses != null ? row.totalLosses : (row.losses || 0));
+            const tie = Number(row.totalTies != null ? row.totalTies : (row.ties || 0));
+            const gp = w + l + tie;
+            const pct = gp > 0 ? ((w + tie * 0.5) / gp).toFixed(3).replace(/^0/, "") : ".000";
+            return '<tr><td><span class="rank-num">' + (idx + 1) + '</span><strong>' + tm.name + '</strong></td><td class="num">' + w + '</td><td class="num">' + l + '</td><td class="num">' + tie + '</td><td class="num">' + pct + '</td></tr>';
+          }).join("") +
+          '</tbody></table></div>';
+
+      } else if (state.tab === "leaders") {
+        const sections = [
+          { key: "passing", title: "Passing Yards", yds: ["passTotalYds", "passYds", "yds"], tds: ["passTotalTDs", "passTDs", "td"] },
+          { key: "rushing", title: "Rushing Yards", yds: ["rushTotalYds", "rushYds", "yds"], tds: ["rushTotalTDs", "rushTDs", "td"] },
+          { key: "receiving", title: "Receiving Yards", yds: ["recTotalYds", "recYds", "yds"], tds: ["recTotalTDs", "recTDs", "td"] }
+        ].filter(function(s) { return state.leaderCat === "ALL" || state.leaderCat === s.key; });
+
+        el.innerHTML = sections.map(function(sec) {
+          const list = (d.stats && Array.isArray(d.stats[sec.key])) ? d.stats[sec.key].slice(0, 10) : [];
+          return '<div class="leader-card"><div class="leader-header">' + sec.title + '</div>' +
+            (list.length ? list.map(function(p, i) {
+              const pname = p.player__fullName || (p.player && (p.player.fullName || p.player.name)) || p.fullName || p.name || "Player";
+              const tm = resolveTeam(p.team__abbrName || p.team || p.teamId, teamsMap, "");
+              const yVal = sec.yds.map(function(k) { return p[k]; }).find(function(v) { return v != null; }) || 0;
+              const tVal = sec.tds.map(function(k) { return p[k]; }).find(function(v) { return v != null; }) || 0;
+              return '<div class="leader-row"><div><div class="leader-player">' + (i + 1) + '. ' + pname + '</div><div class="leader-team">' + tm.name + '</div></div><div class="leader-stat"><div class="leader-main">' + yVal + ' YDS</div><div class="leader-sub">' + tVal + ' TD</div></div></div>';
+            }).join("") : '<div class="leader-row"><div class="leader-team">No stats synced yet</div></div>') +
+          '</div>';
+        }).join("");
+
+      } else if (state.tab === "news") {
+        const news = Array.isArray(d.news) ? d.news : [];
+        const tx = Array.isArray(d.transactions) ? d.transactions : [];
+        const combined = [].concat(
+          news.map(function(n) { return { tag: "LEAGUE NEWS", title: n.title || n.headline || "League Update", body: n.body || n.description || "" }; }),
+          tx.map(function(t) { return { tag: t.type || "TRANSACTION", title: t.title || t.description || t.playerName || "Roster Move", body: t.details || "" }; })
+        );
+        el.innerHTML = '<div class="section-label"><span>News & Transactions</span><span>' + combined.length + ' Updates</span></div>' +
+          (combined.length ? combined.slice(0, 25).map(function(item) {
+            return '<div class="news-card"><span class="news-tag">' + item.tag + '</span><div class="news-title">' + item.title + '</div>' + (item.body ? '<div class="news-body">' + item.body + '</div>' : '') + '</div>';
+          }).join("") : '<div class="news-card"><div class="news-title">No news or transactions posted yet</div></div>');
+
+      } else {
+        el.innerHTML = '<div class="section-label"><span>fm2_data.json Raw Feed</span><span>Live</span></div><pre>' + JSON.stringify(d, null, 2) + '</pre>';
+      }
+    }
+
+    document.getElementById("bottomNav").addEventListener("click", function(e) {
+      const btn = e.target.closest(".nav-item");
+      if (!btn) return;
+      document.querySelectorAll(".nav-item").forEach(function(n) { n.classList.remove("active"); });
+      btn.classList.add("active");
+      state.tab = btn.dataset.tab;
+      render();
+    });
+
+    document.getElementById("subStrip").addEventListener("click", function(e) {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      if (chip.dataset.week != null) {
+        state.weekFilter = chip.dataset.week;
+        render();
+      } else if (chip.dataset.cat != null) {
+        state.leaderCat = chip.dataset.cat;
+        render();
+      }
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", loadLeagueData);
+    loadLeagueData();
+    setInterval(loadLeagueData, 300000);
+  </script>
+</body>
+</html>
