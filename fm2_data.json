@@ -2,7 +2,7 @@
   "leagueAbbrev": "FM2",
   "leagueName": "Fresh Madden 2027",
   "currentWeek": 5,
-  "syncedAt": "2026-12-03T10:07:53.883166+00:00",
+  "syncedAt": "2026-12-03T11:08:12.564063+00:00",
   "teams": [
     {
       "id": 5438669,
@@ -4978,7 +4978,8 @@
       "rivalry_label": "",
       "spread_source": "legacy",
       "spread_locked": true,
-      "gotw_pickem_deadline": null
+      "gotw_pickem_deadline": null,
+      "week": 0
     },
     {
       "pk": 27747528,
@@ -5214,7 +5215,8 @@
       "rivalry_label": "",
       "spread_source": "legacy",
       "spread_locked": true,
-      "gotw_pickem_deadline": null
+      "gotw_pickem_deadline": null,
+      "week": 0
     },
     {
       "pk": 27747529,
@@ -5450,7 +5452,8 @@
       "rivalry_label": "",
       "spread_source": "legacy",
       "spread_locked": true,
-      "gotw_pickem_deadline": null
+      "gotw_pickem_deadline": null,
+      "week": 0
     },
     {
       "pk": 33556585,
@@ -5686,7 +5689,8 @@
       "rivalry_label": "",
       "spread_source": "legacy",
       "spread_locked": true,
-      "gotw_pickem_deadline": null
+      "gotw_pickem_deadline": null,
+      "week": 0
     },
     {
       "pk": 33556587,
@@ -5922,7 +5926,8 @@
       "rivalry_label": "",
       "spread_source": "legacy",
       "spread_locked": true,
-      "gotw_pickem_deadline": null
+      "gotw_pickem_deadline": null,
+      "week": 0
     },
     {
       "pk": 27747526,
@@ -6140,7 +6145,8 @@
       "rivalry_label": "",
       "spread_source": "legacy",
       "spread_locked": true,
-      "gotw_pickem_deadline": null
+      "gotw_pickem_deadline": null,
+      "week": 0
     },
     {
       "pk": 27747534,
@@ -6376,7 +6382,8 @@
       "rivalry_label": "",
       "spread_source": "legacy",
       "spread_locked": true,
-      "gotw_pickem_deadline": null
+      "gotw_pickem_deadline": null,
+      "week": 0
     },
     {
       "pk": 27747535,
@@ -6612,7 +6619,8 @@
       "rivalry_label": "",
       "spread_source": "legacy",
       "spread_locked": true,
-      "gotw_pickem_deadline": null
+      "gotw_pickem_deadline": null,
+      "week": 0
     },
     {
       "pk": 27747530,
@@ -6848,7 +6856,8 @@
       "rivalry_label": "",
       "spread_source": "legacy",
       "spread_locked": true,
-      "gotw_pickem_deadline": null
+      "gotw_pickem_deadline": null,
+      "week": 0
     },
     {
       "pk": 27747531,
@@ -7048,7 +7057,8 @@
       "rivalry_label": "",
       "spread_source": "legacy",
       "spread_locked": true,
-      "gotw_pickem_deadline": null
+      "gotw_pickem_deadline": null,
+      "week": 0
     }
   ],
   "gotw": null,
