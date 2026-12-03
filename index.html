@@ -15,7 +15,7 @@
       --accent-2: #3b82f6;
       --border: rgba(255, 255, 255, 0.08);
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -27,8 +27,7 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      background: rgba(11, 13, 18, 0.92);
-      backdrop-filter: blur(12px);
+      background: #0b0d12;
       border-bottom: 1px solid var(--border);
       padding: 12px 16px;
       display: flex;
@@ -53,16 +52,18 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 7px 11px;
+      padding: 8px 12px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      touch-action: manipulation;
     }
     .btn.primary {
       background: var(--accent);
       color: #06130d;
       border: none;
     }
+    .btn:active { opacity: 0.75; transform: scale(0.98); }
     main { max-width: 820px; margin: 0 auto; padding: 14px 16px; }
     .card {
       background: var(--surface);
@@ -71,187 +72,4 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    .card-title { font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 10px; }
-    .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
-    .row:last-child { border-bottom: none; }
-    .pill { font-size: 11px; padding: 3px 8px; border-radius: 999px; background: var(--surface-2); color: var(--accent); font-weight: 600; }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      margin-bottom: 12px;
-      padding-bottom: 4px;
-    }
-    .tab {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .tab.active { background: var(--accent-2); color: #fff; border-color: transparent; }
-    pre {
-      background: var(--surface-2);
-      padding: 10px;
-      border-radius: 8px;
-      font-size: 11px;
-      overflow-x: auto;
-      color: #cbd5e1;
-      max-height: 260px;
-    }
-    .err { color: #f87171; font-size: 12px; margin-top: 6px; }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">
-      <span class="badge">FM2</span>
-      <div>
-        <div class="title" id="leagueTitle">The Fresh League</div>
-        <div class="sub" id="syncStatus">Loading FM2 feed...</div>
-      </div>
-    </div>
-    <button class="btn primary" id="refreshBtn" type="button">Sync Feed</button>
-  </header>
-
-  <main>
-    <div class="tabs" id="tabBar">
-      <button class="tab active" data-tab="scores" type="button">Scores & Week</button>
-      <button class="tab" data-tab="standings" type="button">Standings</button>
-      <button class="tab" data-tab="leaders" type="button">Stat Leaders</button>
-      <button class="tab" data-tab="news" type="button">News & Trades</button>
-      <button class="tab" data-tab="raw" type="button">Live JSON</button>
-    </div>
-    <div id="content"></div>
-    <div class="err" id="errorBox"></div>
-  </main>
-
-  <script>
-    const FALLBACK_DATA = {
-      leagueAbbrev: "FM2",
-      leagueName: "The Fresh League",
-      currentWeek: "Season Snapshot",
-      syncedAt: null,
-      teams: [],
-      standings: [],
-      games: [],
-      stats: {
-        passing: [
-          { player__fullName: "Lamar Jackson", team__abbrName: "BAL", passTotalYds: 1780, passTotalTDs: 18 },
-          { player__fullName: "C.J. Stroud", team__abbrName: "HOU", passTotalYds: 1778, passTotalTDs: 18 },
-          { player__fullName: "Sam Darnold", team__abbrName: "CLE", passTotalYds: 1668, passTotalTDs: 18 }
-        ],
-        rushing: [
-          { player__fullName: "Jay Jay Raymond", team__abbrName: "TEN", rushTotalYds: 996, rushTotalTDs: 11 },
-          { player__fullName: "Phillip Williamson", team__abbrName: "NO", rushTotalYds: 744, rushTotalTDs: 10 },
-          { player__fullName: "Ashton Jeanty", team__abbrName: "LV", rushTotalYds: 567, rushTotalTDs: 3 }
-        ],
-        receiving: [
-          { player__fullName: "Jaylen Waddle", team__abbrName: "DEN", recTotalYds: 775, recTotalTDs: 11 },
-          { player__fullName: "Christian Watson", team__abbrName: "CLE", recTotalYds: 670, recTotalTDs: 11 }
-        ],
-        defense: [],
-        kicking: []
-      },
-      news: [],
-      transactions: []
-    };
-
-    let state = { tab: "scores", data: FALLBACK_DATA };
-
-    function setError(msg) {
-      document.getElementById("errorBox").textContent = msg || "";
-    }
-
-    async function loadLeagueData() {
-      setError("");
-      try {
-        const res = await fetch("./fm2_data.json?t=" + Date.now(), { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const json = await res.json();
-        state.data = Object.assign({}, FALLBACK_DATA, json, {
-          stats: Object.assign({}, FALLBACK_DATA.stats, json.stats || {})
-        });
-        document.getElementById("leagueTitle").textContent = state.data.leagueName || "The Fresh League";
-        const stamp = state.data.syncedAt ? new Date(state.data.syncedAt).toLocaleString() : "Auto-Synced";
-        document.getElementById("syncStatus").textContent = "Week: " + (state.data.currentWeek || "Live") + " • Updated " + stamp;
-      } catch (err) {
-        document.getElementById("syncStatus").textContent = "Offline fallback active (" + err.message + ")";
-      }
-      render();
-    }
-
-    function render() {
-      const el = document.getElementById("content");
-      const d = state.data;
-
-      if (state.tab === "scores") {
-        const games = Array.isArray(d.games) ? d.games : [];
-        el.innerHTML = '<div class="card"><div class="card-title">Games & Schedule (' + games.length + ')</div>' +
-          (games.length ? games.slice(0, 25).map(function(g) {
-            const away = g.awayTeam || g.away || g.away_abbr || g.awayTeamId || "AWAY";
-            const home = g.homeTeam || g.home || g.home_abbr || g.homeTeamId || "HOME";
-            const aScore = g.awayScore != null ? g.awayScore : (g.away_score != null ? g.away_score : "-");
-            const hScore = g.homeScore != null ? g.homeScore : (g.home_score != null ? g.home_score : "-");
-            const status = g.status || (g.played ? "FINAL" : "UPCOMING");
-            return '<div class="row"><span><strong>' + away + '</strong> @ <strong>' + home + '</strong></span><span><strong>' + aScore + ' - ' + hScore + '</strong> <span class="pill">' + status + '</span></span></div>';
-          }).join("") : '<div class="row"><span>No games array populated yet. Check Live JSON tab to inspect field names.</span></div>') +
-          '</div>';
-      } else if (state.tab === "standings") {
-        const rows = (Array.isArray(d.standings) && d.standings.length) ? d.standings : (Array.isArray(d.teams) ? d.teams : []);
-        el.innerHTML = '<div class="card"><div class="card-title">Standings & Teams (' + rows.length + ')</div>' +
-          (rows.length ? rows.slice(0, 32).map(function(t, i) {
-            const name = t.displayName || t.name || t.abbrName || t.team || ("Team " + (i + 1));
-            const rec = t.record || ((t.wins || 0) + "-" + (t.losses || 0) + (t.ties ? "-" + t.ties : ""));
-            return '<div class="row"><span>#' + (i + 1) + ' <strong>' + name + '</strong></span><span class="pill">' + rec + '</span></div>';
-          }).join("") : '<div class="row"><span>No standings rows found yet.</span></div>') +
-          '</div>';
-      } else if (state.tab === "leaders") {
-        const passing = (d.stats && d.stats.passing) || [];
-        const rushing = (d.stats && d.stats.rushing) || [];
-        const receiving = (d.stats && d.stats.receiving) || [];
-        el.innerHTML =
-          '<div class="card"><div class="card-title">Passing Leaders</div>' +
-          (passing.slice(0, 10).map(function(p) {
-            return '<div class="row"><span><strong>' + (p.player__fullName || p.name || "Player") + '</strong> (' + (p.team__abbrName || p.team || "") + ')</span><span class="pill">' + (p.passTotalYds || p.yds || 0) + ' YDS • ' + (p.passTotalTDs || p.td || 0) + ' TD</span></div>';
-          }).join("") || '<div class="row"><span>No passing stats</span></div>') + '</div>' +
-          '<div class="card"><div class="card-title">Rushing Leaders</div>' +
-          (rushing.slice(0, 10).map(function(p) {
-            return '<div class="row"><span><strong>' + (p.player__fullName || p.name || "Player") + '</strong> (' + (p.team__abbrName || p.team || "") + ')</span><span class="pill">' + (p.rushTotalYds || p.yds || 0) + ' YDS • ' + (p.rushTotalTDs || p.td || 0) + ' TD</span></div>';
-          }).join("") || '<div class="row"><span>No rushing stats</span></div>') + '</div>' +
-          '<div class="card"><div class="card-title">Receiving Leaders</div>' +
-          (receiving.slice(0, 10).map(function(p) {
-            return '<div class="row"><span><strong>' + (p.player__fullName || p.name || "Player") + '</strong> (' + (p.team__abbrName || p.team || "") + ')</span><span class="pill">' + (p.recTotalYds || p.yds || 0) + ' YDS • ' + (p.recTotalTDs || p.td || 0) + ' TD</span></div>';
-          }).join("") || '<div class="row"><span>No receiving stats</span></div>') + '</div>';
-      } else if (state.tab === "news") {
-        const items = [].concat(Array.isArray(d.news) ? d.news : [], Array.isArray(d.transactions) ? d.transactions : []);
-        el.innerHTML = '<div class="card"><div class="card-title">League News & Transactions (' + items.length + ')</div>' +
-          (items.length ? items.slice(0, 20).map(function(n) {
-            return '<div class="row"><span><strong>' + (n.title || n.headline || n.type || "Update") + '</strong></span><span class="pill">' + (n.week ? "WK " + n.week : "FM2") + '</span></div>';
-          }).join("") : '<div class="row"><span>No news or transactions synced yet.</span></div>') +
-          '</div>';
-      } else {
-        el.innerHTML = '<div class="card"><div class="card-title">fm2_data.json Payload</div><pre>' + JSON.stringify(d, null, 2) + '</pre></div>';
-      }
-    }
-
-    document.getElementById("tabBar").addEventListener("click", function(e) {
-      const btn = e.target.closest(".tab");
-      if (!btn) return;
-      document.querySelectorAll(".tab").forEach(function(t) { t.classList.remove("active"); });
-      btn.classList.add("active");
-      state.tab = btn.dataset.tab;
-      render();
-    });
-
-    document.getElementById("refreshBtn").addEventListener("click", loadLeagueData);
-    window.addEventListener("error", function(e) { setError(e.message); });
-    loadLeagueData();
-    setInterval(loadLeagueData, 300000);
-  </script>
-</body>
-</html>
+    .card-title { font-size: 13px; font-weight: 700; color: var(--muted); text-
