@@ -14683,7 +14683,25 @@
         },
         "team": {
           "id": 5438666,
-          "leaguemember": null,
+          "leaguemember": {
+            "id": 763376,
+            "user": {
+              "discord_id": "946322691735048193",
+              "username": "kdhood24",
+              "discriminator": "0",
+              "accent_color": "9127148",
+              "discord_date_joined": "2022-02-24 08:28:31.535000+00:00",
+              "avatar_url": "https://cdn.discordapp.com/embed/avatars/0.png",
+              "banner_url": null
+            },
+            "permissions": 0,
+            "joined": true,
+            "date_requested": "2026-12-21T00:25:16.249936",
+            "date_joined": "2026-12-27T23:38:06.271266",
+            "waitlist_position": null,
+            "league": 9046,
+            "team": 5438666
+          },
           "roster_count": 0,
           "offense_dev_count": 0,
           "defense_dev_count": 0,
